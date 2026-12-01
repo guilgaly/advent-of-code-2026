@@ -1,6 +1,4 @@
-# [Advent of Code 2025](https://adventofcode.com/2025)
-
-requires `brew install z3` (used for day 10).
+# [Advent of Code 2026](https://adventofcode.com/2026)
 
 Format & build the workspace:
 
