@@ -1,9 +1,6 @@
 use Waypoint::{Blue, Green, Orange, Red, Violet, Yellow};
 use common::time_execution;
-use std::collections::HashMap;
 use std::error::Error;
-use strum::EnumIter;
-use strum::IntoEnumIterator;
 
 static INPUT: &str = include_str!("input");
 
@@ -31,29 +28,24 @@ fn part_1(program: &[Waypoint]) -> usize {
 }
 
 fn part_2(program: &[Waypoint]) -> usize {
-    let mut instructions = HashMap::<Waypoint, usize>::new();
-    for wp in Waypoint::iter() {
-        instructions.insert(wp.clone(), program.iter().filter(|&&i| i == wp).count());
+    // Count each instruction type
+    let mut instructions = InstructionsMap::new();
+    for instruction in program.iter() {
+        instructions.increment(instruction);
     }
 
     let mut current_point = Red;
     let mut total_distance = 0;
-    while instructions.values().any(|&i| i > 0) {
+    while !instructions.is_empty() {
         // Find instruction to execute
         let mut instruction = current_point;
-        let mut instruction_count;
-        loop {
-            instruction_count = instructions.get_mut(&instruction).unwrap();
-            if *instruction_count > 0 {
-                break;
-            } else {
-                instruction = instruction.prev();
-            }
+        while instructions.get(&instruction) == 0 {
+            instruction = instruction.prev();
         }
         // Execute it
         total_distance += current_point.distance_to(&instruction);
+        instructions.decrement(&instruction);
         current_point = instruction;
-        *instruction_count -= 1;
     }
 
     total_distance
@@ -74,7 +66,7 @@ fn parse_input(input: &str) -> Result<Vec<Waypoint>, String> {
         .collect::<Result<Vec<_>, _>>()
 }
 
-#[derive(Hash, PartialEq, Eq, Clone, Copy, Debug, EnumIter)]
+#[derive(Hash, PartialEq, Eq, Clone, Copy, Debug)]
 enum Waypoint {
     Red,
     Orange,
@@ -145,6 +137,59 @@ impl Waypoint {
             Blue => Green,
             Violet => Blue,
         }
+    }
+}
+
+#[derive(Debug)]
+struct InstructionsMap {
+    red: usize,
+    orange: usize,
+    yellow: usize,
+    green: usize,
+    blue: usize,
+    violet: usize,
+}
+impl InstructionsMap {
+    fn new() -> InstructionsMap {
+        InstructionsMap { red: 0, orange: 0, yellow: 0, green: 0, blue: 0, violet: 0 }
+    }
+    fn get(&self, instruction: &Waypoint) -> usize {
+        match instruction {
+            Red => self.red,
+            Orange => self.orange,
+            Yellow => self.yellow,
+            Green => self.green,
+            Blue => self.blue,
+            Violet => self.violet,
+        }
+    }
+    fn increment(&mut self, instruction: &Waypoint) {
+        match instruction {
+            Red => self.red += 1,
+            Orange => self.orange += 1,
+            Yellow => self.yellow += 1,
+            Green => self.green += 1,
+            Blue => self.blue += 1,
+            Violet => self.violet += 1,
+        }
+    }
+    fn decrement(&mut self, instruction: &Waypoint) {
+        match instruction {
+            Red => self.red -= 1,
+            Orange => self.orange -= 1,
+            Yellow => self.yellow -= 1,
+            Green => self.green -= 1,
+            Blue => self.blue -= 1,
+            Violet => self.violet -= 1,
+        }
+    }
+    fn is_empty(&self) -> bool {
+        self.red == 0
+            && self.orange == 0
+            && self.yellow == 0
+            && self.green == 0
+            && self.blue == 0
+            && self.violet == 0
     }
 }
 
